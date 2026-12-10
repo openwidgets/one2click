@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: one2click-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: one2click
+      POSTGRES_PASSWORD: one2click_local
+      POSTGRES_DB: one2click
+    ports:
+      - "5432:5432"
+    volumes:
+      - one2click-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U one2click -d one2click"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: one2click-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - one2click-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  one2click-postgres-data:
+  one2click-redis-data:
